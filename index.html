@@ -240,100 +240,268 @@
       box-shadow: 1px 1px 0px 0px #000000;
     }
 
-    /* ===== RESPONSIVE NAVBAR FOR SMARTPHONES ===== */
+    /* ===== RESPONSIVE NAVBAR FOR SMARTPHONES (TRANSLUCENT MOVABLE PILL) ===== */
+    .mobile-drag-handle {
+      display: none;
+    }
+
+    .mobile-snap-indicator {
+      display: none;
+    }
+
     @media (max-width: 767px) {
       .sidebar-nav {
         position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        width: 100% !important;
-        height: 72px !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        width: calc(100% - 28px) !important;
+        max-width: 390px !important;
+        height: 64px !important;
+        padding: 0 10px !important;
         flex-direction: row !important;
         align-items: center !important;
-        justify-content: space-between !important;
-        padding: 0 16px !important;
-        padding-top: 0 !important;
-        border-right: none !important;
-        border-bottom: 4px solid #000000 !important;
+        justify-content: center !important;
+        background: rgba(244, 63, 94, 0.72) !important;
+        backdrop-filter: blur(18px) saturate(170%) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(170%) !important;
+        border: 3px solid #000000 !important;
+        border-radius: 9999px !important;
+        box-shadow: 0 6px 0 0 #000000, 0 12px 28px rgba(0, 0, 0, 0.22) !important;
         overflow: visible !important;
+        touch-action: none !important;
+        user-select: none;
+        transition: top 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                    bottom 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                    transform 0.22s ease,
+                    box-shadow 0.22s ease !important;
+      }
+
+      html.dark .sidebar-nav {
+        background: rgba(30, 27, 75, 0.74) !important;
+        border: 3px solid #38bdf8 !important;
+        border-right: 3px solid #38bdf8 !important;
+        box-shadow: 0 6px 0 0 #000000, 0 12px 28px rgba(56, 189, 248, 0.18) !important;
+      }
+
+      .sidebar-nav.mobile-pos-bottom,
+      html.dark .sidebar-nav.mobile-pos-bottom {
+        top: auto;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .sidebar-nav.mobile-pos-top,
+      html.dark .sidebar-nav.mobile-pos-top {
+        bottom: auto;
+        top: calc(14px + env(safe-area-inset-top, 0px));
+      }
+
+      .sidebar-nav.is-dragging {
         transition: none !important;
+        transform: translateX(-50%) scale(1.03) !important;
+        box-shadow: 0 10px 0 0 #000000, 0 18px 36px rgba(0, 0, 0, 0.32) !important;
+        cursor: grabbing !important;
       }
 
-      .sidebar-nav:hover {
-        width: 100% !important;
+      html.dark .sidebar-nav.is-dragging {
+        transition: none !important;
+        transform: translateX(-50%) scale(1.03) !important;
+        box-shadow: 0 10px 0 0 #000000, 0 18px 36px rgba(56, 189, 248, 0.28) !important;
+        cursor: grabbing !important;
       }
 
-      .nav-logo {
-        margin-bottom: 0;
-        width: auto;
+      .sidebar-nav:hover,
+      html.dark .sidebar-nav:hover {
+        width: calc(100% - 28px) !important;
       }
 
-      .nav-mobile-controls {
-        display: flex !important;
-        align-items: center;
-        gap: 10px;
-      }
-
-      .menu-toggle {
+      .mobile-drag-handle {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 44px;
-        height: 44px;
-        background: #fef08a;
-        border: 3px solid #000000;
-        border-radius: 10px;
-        cursor: pointer;
-        box-shadow: 3px 3px 0px 0px #000000;
-        transition: all 0.1s ease;
-        padding: 0;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 52px;
+        height: 14px;
+        cursor: grab;
+        touch-action: none !important;
+        z-index: 20;
       }
 
-      .menu-toggle:active {
-        transform: translate(2px, 2px);
-        box-shadow: 1px 1px 0px 0px #000000;
+      .sidebar-nav.mobile-pos-bottom .mobile-drag-handle {
+        top: -3px;
       }
 
-      .menu-toggle svg {
-        width: 24px;
-        height: 24px;
-        stroke: #000000;
+      .sidebar-nav.mobile-pos-top .mobile-drag-handle {
+        bottom: -3px;
       }
 
-      .nav-items-container {
-        position: absolute !important;
-        top: 68px !important;
-        /* sits right below the border */
-        left: 0 !important;
+      .mobile-drag-handle::after {
+        content: "";
+        width: 30px;
+        height: 3.5px;
+        border-radius: 9999px;
+        background: rgba(0, 0, 0, 0.45);
+        transition: background 0.2s ease, width 0.2s ease;
+      }
+
+      html.dark .mobile-drag-handle::after {
+        background: rgba(56, 189, 248, 0.65);
+      }
+
+      .sidebar-nav.is-dragging .mobile-drag-handle::after {
+        width: 42px;
+        background: #000000;
+      }
+
+      html.dark .sidebar-nav.is-dragging .mobile-drag-handle::after {
+        background: #38bdf8;
+      }
+
+      .mobile-snap-indicator {
+        display: block;
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(100% - 28px);
+        max-width: 390px;
+        height: 64px;
+        border-radius: 9999px;
+        border: 3px dashed #000000;
+        background: rgba(254, 240, 138, 0.28);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        z-index: 45;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.18s ease;
+      }
+
+      html.dark .mobile-snap-indicator {
+        border: 3px dashed #38bdf8;
+        background: rgba(168, 85, 247, 0.22);
+      }
+
+      .mobile-snap-indicator.visible {
+        opacity: 1;
+      }
+
+      .mobile-snap-indicator.snap-top {
+        top: calc(14px + env(safe-area-inset-top, 0px));
+        bottom: auto;
+      }
+
+      .mobile-snap-indicator.snap-bottom {
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        top: auto;
+      }
+
+      .scroll-progress {
+        display: none !important;
+      }
+
+      .nav-logo,
+      .nav-mobile-controls {
+        display: none !important;
+      }
+
+      .nav-items-container,
+      html.dark .nav-items-container {
+        position: static !important;
         width: 100% !important;
-        background: #f43f5e !important;
-        border-bottom: 4px solid #000000 !important;
-        display: none;
-        flex-direction: column !important;
-        padding: 12px 16px !important;
-        gap: 8px !important;
-        z-index: 40 !important;
-        box-shadow: 0 8px 0 0 #000000 !important;
-      }
-
-      .nav-items-container.open {
+        height: 100% !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
         display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-around !important;
+        padding: 0 !important;
+        gap: 4px !important;
+        touch-action: none !important;
       }
 
       .nav-item {
-        width: 100%;
-        margin: 0;
-        padding: 12px 16px;
+        width: auto !important;
+        flex: 1 1 0% !important;
+        max-width: 68px !important;
+        height: 44px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border: 2.5px solid transparent !important;
+        border-radius: 9999px !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        color: #000000 !important;
+        touch-action: none !important;
+        transition: background 0.22s ease, transform 0.15s ease, color 0.2s ease, box-shadow 0.2s ease !important;
+      }
+
+      html.dark .nav-item {
+        color: #38bdf8 !important;
+      }
+
+      .nav-item i {
+        color: #000000 !important;
+        stroke: none !important;
+        font-size: 19px !important;
+        width: 22px !important;
+        height: 22px !important;
+      }
+
+      html.dark .nav-item i {
+        color: #38bdf8 !important;
+      }
+
+      .nav-item:hover {
+        background: rgba(254, 240, 138, 0.35) !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+      }
+
+      html.dark .nav-item:hover {
+        background: rgba(168, 85, 247, 0.25) !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+      }
+
+      .nav-item.active {
+        background: rgba(254, 240, 138, 0.92) !important;
+        border: 2.5px solid #000000 !important;
+        box-shadow: 2px 2px 0 0 #000000 !important;
+        color: #000000 !important;
+      }
+
+      .nav-item.active i {
+        color: #000000 !important;
+      }
+
+      html.dark .nav-item.active {
+        background: rgba(168, 85, 247, 0.88) !important;
+        border: 2.5px solid #38bdf8 !important;
+        box-shadow: 2px 2px 0 0 #38bdf8 !important;
+        color: #ffffff !important;
+      }
+
+      html.dark .nav-item.active i {
+        color: #ffffff !important;
+      }
+
+      .nav-item:active {
+        transform: scale(0.92);
       }
 
       .nav-label {
-        opacity: 1 !important;
-        transform: none !important;
+        display: none !important;
       }
 
       .main-content {
         margin-left: 0;
-        margin-top: 72px;
+        margin-top: 0;
       }
     }
 
@@ -575,22 +743,18 @@
     html.dark .iso-github:hover .icon-layer { background: #a855f7; color: #ffffff; }
     html.dark .iso-instagram:hover .icon-layer { background: #f43f5e; color: #ffffff; }
 
-    @media (max-width: 767px) {
-      html.dark .sidebar-nav {
-        border-bottom: 4px solid #38bdf8 !important;
-      }
-      html.dark .nav-items-container {
-        background: #1e1b4b !important;
-        border-bottom: 4px solid #38bdf8 !important;
-        box-shadow: 0 8px 0 0 #38bdf8 !important;
-      }
-    }
+    /* Mobile dark mode nav styles are handled in the unified mobile pill dock block above */
   </style>
 </head>
 
 <body class="bg-[#fafaf9] dark:bg-[#090d16] font-black text-[#000000] dark:text-slate-100 transition-colors duration-300">
 
-  <nav class="sidebar-nav" id="sideNav">
+  <div class="mobile-snap-indicator" id="mobileSnapIndicator" aria-hidden="true"></div>
+
+  <nav class="sidebar-nav mobile-pos-bottom" id="sideNav">
+    <!-- Mobile Drag / Position Toggle Handle -->
+    <div class="mobile-drag-handle" id="mobileDragHandle" role="button" tabindex="0" title="Drag or tap to move navbar top/bottom" aria-label="Move navigation bar to top or bottom"></div>
+
     <!-- Scroll Progress Bar -->
     <div id="scrollProgress" class="scroll-progress"></div>
 
@@ -612,23 +776,23 @@
     </div>
 
     <div class="nav-items-container" id="navItemsContainer">
-      <a href="#Home" class="nav-item active">
+      <a href="#Home" class="nav-item active" aria-label="Home">
         <i class="fa-solid fa-house"></i>
         <span class="select-none nav-label">Home</span>
       </a>
-      <a href="#about" class="nav-item">
+      <a href="#about" class="nav-item" aria-label="About">
         <i class="fa-solid fa-user"></i>
         <span class="select-none nav-label">About</span>
       </a>
-      <a href="#Projects" class="nav-item">
+      <a href="#Projects" class="nav-item" aria-label="Projects">
         <i class="fa-solid fa-laptop-code"></i>
         <span class="select-none nav-label">Projects</span>
       </a>
-      <a href="#Contact" class="nav-item">
+      <a href="#Contact" class="nav-item" aria-label="Contact">
         <i class="fa-solid fa-envelope"></i>
         <span class="select-none nav-label">Contact</span>
       </a>
-      <button id="themeToggleNav" type="button" class="nav-item cursor-pointer text-left flex items-center justify-between">
+      <button id="themeToggleNav" type="button" aria-label="Toggle Dark Mode" class="nav-item cursor-pointer text-left flex items-center justify-between">
         <div class="flex items-center gap-3 min-w-0">
           <i id="themeIconNav" class="fa-solid fa-moon"></i>
           <span id="themeTextNav" class="select-none nav-label">Dark Mode</span>
@@ -1023,28 +1187,173 @@
       }
     });
 
-    // ===== RESPONSIVE NAVBAR MENU TOGGLE =====
-    const menuToggle = document.getElementById('menuToggle');
-    const navItemsContainer = document.getElementById('navItemsContainer');
+    // ===== MOBILE MOVABLE PILL NAVBAR (TOP / BOTTOM) =====
+    const sideNav = document.getElementById('sideNav');
+    const mobileDragHandle = document.getElementById('mobileDragHandle');
+    const mobileSnapIndicator = document.getElementById('mobileSnapIndicator');
 
-    const hamburgerIcon = `
-        <i class="fa-solid fa-bars text-xl text-black"></i>
-      `;
+    function setMobileNavPosition(pos) {
+      const targetPos = pos === 'top' ? 'top' : 'bottom';
+      sideNav.classList.remove('mobile-pos-top', 'mobile-pos-bottom');
+      sideNav.classList.add(targetPos === 'top' ? 'mobile-pos-top' : 'mobile-pos-bottom');
+      localStorage.setItem('mobileNavPos', targetPos);
+    }
 
-    const closeIcon = `
-        <i class= "fa-solid fa-xmark text-xl text-black"></i>
-      `;
+    // Initialize saved mobile navbar position (default is bottom)
+    setMobileNavPosition(localStorage.getItem('mobileNavPos') || 'bottom');
 
-    menuToggle.addEventListener('click', () => {
-      const isOpen = navItemsContainer.classList.toggle('open');
-      menuToggle.innerHTML = isOpen ? closeIcon : hamburgerIcon;
+    let dragStartY = 0;
+    let navStartTop = 0;
+    let navHeight = 64;
+    let isPressingNav = false;
+    let isDraggingNav = false;
+    let justDraggedNav = false;
+
+    function isMobileView() {
+      return window.innerWidth < 768;
+    }
+
+    function startNavPress(clientY) {
+      if (!isMobileView()) return;
+      isPressingNav = true;
+      isDraggingNav = false;
+      dragStartY = clientY;
+      const rect = sideNav.getBoundingClientRect();
+      navStartTop = rect.top;
+      navHeight = rect.height;
+    }
+
+    function moveNavDrag(clientY, eventToPrevent) {
+      if (!isPressingNav || !isMobileView()) return;
+      const dy = clientY - dragStartY;
+
+      if (!isDraggingNav && Math.abs(dy) > 8) {
+        isDraggingNav = true;
+        sideNav.classList.remove('mobile-pos-top', 'mobile-pos-bottom');
+        sideNav.classList.add('is-dragging');
+        sideNav.style.setProperty('bottom', 'auto', 'important');
+      }
+
+      if (isDraggingNav) {
+        if (eventToPrevent && eventToPrevent.cancelable) {
+          eventToPrevent.preventDefault();
+        }
+        const minTop = 12;
+        const maxTop = window.innerHeight - navHeight - 12;
+        const clampedTop = Math.max(minTop, Math.min(maxTop, navStartTop + dy));
+        sideNav.style.setProperty('top', `${clampedTop}px`, 'important');
+
+        if (mobileSnapIndicator) {
+          const centerY = clampedTop + navHeight / 2;
+          mobileSnapIndicator.classList.add('visible');
+          if (centerY < window.innerHeight * 0.5) {
+            mobileSnapIndicator.classList.add('snap-top');
+            mobileSnapIndicator.classList.remove('snap-bottom');
+          } else {
+            mobileSnapIndicator.classList.add('snap-bottom');
+            mobileSnapIndicator.classList.remove('snap-top');
+          }
+        }
+      }
+    }
+
+    function finishNavDrag() {
+      if (!isPressingNav) return;
+      isPressingNav = false;
+
+      if (isDraggingNav) {
+        const rect = sideNav.getBoundingClientRect();
+        const centerY = rect.top + rect.height / 2;
+        const snapPos = centerY < window.innerHeight * 0.5 ? 'top' : 'bottom';
+
+        sideNav.classList.remove('is-dragging');
+        sideNav.style.removeProperty('top');
+        sideNav.style.removeProperty('bottom');
+        if (mobileSnapIndicator) {
+          mobileSnapIndicator.classList.remove('visible', 'snap-top', 'snap-bottom');
+        }
+
+        setMobileNavPosition(snapPos);
+        isDraggingNav = false;
+        justDraggedNav = true;
+        setTimeout(() => { justDraggedNav = false; }, 80);
+      }
+    }
+
+    // Touch events for reliable finger dragging on mobile
+    sideNav.addEventListener('touchstart', (e) => {
+      if (!isMobileView() || e.touches.length !== 1) return;
+      startNavPress(e.touches[0].clientY);
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (!isPressingNav || !isMobileView() || e.touches.length !== 1) return;
+      moveNavDrag(e.touches[0].clientY, e);
+    }, { passive: false });
+
+    window.addEventListener('touchend', finishNavDrag);
+    window.addEventListener('touchcancel', finishNavDrag);
+
+    // Mouse/pen pointer events fallback (ignore touch here to avoid double-handling)
+    sideNav.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return;
+      startNavPress(e.clientY);
     });
 
-    // Auto-close menu drawer when selecting a navigation link
-    document.querySelectorAll('.nav-items-container .nav-item').forEach(item => {
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      moveNavDrag(e.clientY, null);
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'touch') return;
+      finishNavDrag();
+    });
+    window.addEventListener('pointercancel', (e) => {
+      if (e.pointerType === 'touch') return;
+      finishNavDrag();
+    });
+
+    // Prevent accidental link/button click right after a drag
+    sideNav.addEventListener('click', (e) => {
+      if (justDraggedNav) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+
+    // Allow tapping the drag handle to flip between top and bottom
+    if (mobileDragHandle) {
+      mobileDragHandle.addEventListener('click', () => {
+        if (!isMobileView() || justDraggedNav) return;
+        const nextPos = sideNav.classList.contains('mobile-pos-top') ? 'bottom' : 'top';
+        setMobileNavPosition(nextPos);
+      });
+      mobileDragHandle.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          const nextPos = sideNav.classList.contains('mobile-pos-top') ? 'bottom' : 'top';
+          setMobileNavPosition(nextPos);
+        }
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      if (!isMobileView()) {
+        sideNav.classList.remove('is-dragging');
+        sideNav.style.removeProperty('top');
+        sideNav.style.removeProperty('bottom');
+        if (mobileSnapIndicator) {
+          mobileSnapIndicator.classList.remove('visible', 'snap-top', 'snap-bottom');
+        }
+      }
+    });
+
+    // Sync active state on click as well as scroll
+    document.querySelectorAll('.nav-items-container a.nav-item').forEach(item => {
       item.addEventListener('click', () => {
-        navItemsContainer.classList.remove('open');
-        menuToggle.innerHTML = hamburgerIcon;
+        document.querySelectorAll('.nav-items-container a.nav-item').forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
       });
     });
 
