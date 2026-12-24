@@ -1265,7 +1265,7 @@
   </div>
 
   <!-- Full-Viewport Laser Beam Overlay for Primus - 31 -->
-  <canvas id="primus-laser-canvas" class="fixed inset-0 w-full h-full pointer-events-none" style="z-index: 39;" aria-hidden="true"></canvas>
+  <canvas id="primus-laser-canvas" class="fixed inset-0 w-full h-full pointer-events-none" style="z-index: 39; opacity: 0.32;" aria-hidden="true"></canvas>
 
   <!-- Interactive 3D Heroic Mecha Mascot: PRIMUS - 31 -->
   <div id="mascot-widget" aria-label="Primus - 31, draggable roaming 3D mecha mascot">
@@ -3565,10 +3565,9 @@
           }
 
           function triggerTransformFX(enteringTruck) {
-            truckSpin = 0.45;
-            flareTimer = 0.8;
-            wakeMascot(2600);
-            sayLine(enteringTruck ? 'TRANSFORM! ROLLING OUT! 🚛' : 'BATTLE MODE! ⚡', 2000);
+            truckSpin = 0.38;
+            flareTimer = 0.6;
+            sayLine(enteringTruck ? 'TRANSFORM! ROLLING OUT! 🚛' : 'BATTLE MODE! ⚡', 1900);
             // Burst of quick transform sparks at widget center
             if (laserCtx && !mascotHidden) {
               const cx = posX + primusW * 0.5;
@@ -3634,11 +3633,10 @@
             positionBubble();
             mascotBubble.textContent = text;
             mascotBubble.classList.add('show');
-            wakeMascot((duration || 2800) + 400);
             clearTimeout(bubbleTimer);
             bubbleTimer = setTimeout(() => {
               mascotBubble.classList.remove('show');
-            }, duration || 2800);
+            }, duration || 2400);
           }
 
           // --- Free-roaming + Drag-anywhere pinned position ---
@@ -3845,11 +3843,12 @@
           let flareTimer = 0;
 
           function triggerMascotReact(line) {
+            wakeMascot(3000);
             jumpVel = 0.14;
             spinVel = 0.24;
             saluteTimer = 2.2;
             flareTimer = 1.2;
-            sayLine(line || quips[quipIdx++ % quips.length], 2700);
+            sayLine(line || quips[quipIdx++ % quips.length], 2600);
           }
 
           mascotCanvas.addEventListener('click', (e) => {
@@ -3956,8 +3955,7 @@
 
             // Aim upper body & eye flare
             laserAimAngle = angle;
-            flareTimer = 0.65;
-            wakeMascot(1800);
+            flareTimer = 0.5;
           }
 
           function renderLasers(dt) {
@@ -4038,7 +4036,7 @@
 
           // AI State Machine: 70% idle, 20% move (walk / jet), 10% laser
           let aiState = 'idle'; // 'idle' | 'walk' | 'jet' | 'laser'
-          let aiTimer = 0.85;
+          let aiTimer = 2.0;
           let walkPhase = 0;
           let laserShotsLeft = 0;
           let laserShotCooldown = 0;
@@ -4049,41 +4047,41 @@
 
           function chooseNextAIState() {
             if (isPinned) {
-              // When user manually pinned him, stay in place & occasionally fire lasers
-              if (Math.random() < 0.25) {
+              // When user manually pinned him, stay calm & occasionally fire a subtle laser
+              if (Math.random() < 0.12) {
                 aiState = 'laser';
-                laserShotsLeft = 2 + Math.floor(Math.random() * 2);
-                laserShotCooldown = 0.05;
-                aiTimer = 1.5;
+                laserShotsLeft = 1 + Math.floor(Math.random() * 2);
+                laserShotCooldown = 0.08;
+                aiTimer = 1.6;
               } else {
                 aiState = 'idle';
-                aiTimer = 2.5 + Math.random() * 2.0;
+                aiTimer = 4.2 + Math.random() * 3.5;
               }
               return;
             }
 
             const r = Math.random();
-            if (r < 0.30) {
-              // 30% brief idle pause
+            if (r < 0.55) {
+              // 55% calm idle pause
               aiState = 'idle';
-              aiTimer = 1.4 + Math.random() * 1.4;
-            } else if (r < 0.80) {
-              // 50% active movement: split between brisk walking & fast jet flying!
+              aiTimer = 3.4 + Math.random() * 2.8;
+            } else if (r < 0.90) {
+              // 35% gentle movement: split between walking & smooth jet flying
               pickNextWaypoint();
-              if (Math.random() < 0.5) {
+              if (Math.random() < 0.55) {
                 aiState = 'walk';
-                aiTimer = 2.6 + Math.random() * 1.6;
+                aiTimer = 3.2 + Math.random() * 1.8;
               } else {
                 aiState = 'jet';
-                aiTimer = 1.6 + Math.random() * 1.0;
+                aiTimer = 2.0 + Math.random() * 1.2;
               }
             } else {
-              // 20% shooting lasers in random directions!
+              // 10% subtle ambient laser burst
               aiState = 'laser';
-              laserShotsLeft = 2 + Math.floor(Math.random() * 2);
-              laserShotCooldown = 0.06;
-              aiTimer = 1.4;
-              sayLine(laserQuips[Math.floor(Math.random() * laserQuips.length)], 1500);
+              laserShotsLeft = 2;
+              laserShotCooldown = 0.1;
+              aiTimer = 1.5;
+              sayLine(laserQuips[Math.floor(Math.random() * laserQuips.length)], 1400);
             }
           }
 
@@ -4136,9 +4134,9 @@
                 const dist = Math.hypot(dx, dy);
                 if (dist < 14) {
                   aiState = 'idle';
-                  aiTimer = 1.2 + Math.random() * 1.4;
+                  aiTimer = 3.0 + Math.random() * 2.4;
                 } else {
-                  const walkSpeed = 135; // px/sec brisk march
+                  const walkSpeed = 65; // px/sec relaxed march
                   applyWidgetPos(posX + (dx / dist) * walkSpeed * dt, posY + (dy / dist) * walkSpeed * dt);
                   facingYaw = dx >= 0 ? 0.55 : -0.55;
                 }
@@ -4149,12 +4147,12 @@
                 const dist = Math.hypot(dx, dy);
                 if (dist < 18) {
                   aiState = 'idle';
-                  aiTimer = 1.2 + Math.random() * 1.4;
+                  aiTimer = 3.0 + Math.random() * 2.4;
                 } else {
-                  const jetSpeed = 360; // blazing rocket flight!
+                  const jetSpeed = 155; // smooth ambient jet glide
                   applyWidgetPos(posX + (dx / dist) * jetSpeed * dt, posY + (dy / dist) * jetSpeed * dt);
                   facingYaw = dx >= 0 ? 0.65 : -0.65;
-                  travelBank += (Math.max(-0.38, Math.min(0.38, -dx * 0.004)) - travelBank) * 0.16;
+                  travelBank += (Math.max(-0.28, Math.min(0.28, -dx * 0.003)) - travelBank) * 0.12;
                 }
               } else if (aiState === 'laser') {
                 isLasering = true;
@@ -4193,7 +4191,7 @@
             setJetFlames(isJetting, t, dark);
 
             if (isWalking) {
-              walkPhase += dt * 13.5;
+              walkPhase += dt * 7.5;
               const swing = Math.sin(walkPhase) * 0.48;
               leftLegPivot.rotation.x = swing;
               rightLegPivot.rotation.x = -swing;
