@@ -3709,14 +3709,33 @@
           updateRoamBtnUI();
 
           function pickNextWaypoint() {
-            // Patrol gracefully around the full viewport, favoring sides/corners
             const w = window.innerWidth;
             const h = window.innerHeight;
-            const padX = 14;
-            const padTop = 76;
-            const padBottom = w < 768 ? 94 : 88;
+            const padX = 12;
+            const padTop = 70;
+            const padBottom = w < 768 ? 92 : 84;
             const availW = Math.max(40, w - primusW - padX * 2);
             const availH = Math.max(40, h - primusH - padTop - padBottom);
+
+            // 40% chance to intentionally pick a border edge so he transforms into a truck!
+            if (Math.random() < 0.4) {
+              const edge = Math.floor(Math.random() * 4);
+              if (edge === 0) {
+                targetX = padX;
+                targetY = padTop + Math.random() * availH;
+              } else if (edge === 1) {
+                targetX = w - primusW - padX;
+                targetY = padTop + Math.random() * availH;
+              } else if (edge === 2) {
+                targetX = padX + Math.random() * availW;
+                targetY = 18;
+              } else {
+                targetX = padX + Math.random() * availW;
+                targetY = h - primusH - 18;
+              }
+              return;
+            }
+
             targetX = padX + Math.random() * availW;
             targetY = padTop + Math.random() * availH;
           }
@@ -4019,7 +4038,7 @@
 
           // AI State Machine: 70% idle, 20% move (walk / jet), 10% laser
           let aiState = 'idle'; // 'idle' | 'walk' | 'jet' | 'laser'
-          let aiTimer = 3.2;
+          let aiTimer = 0.85;
           let walkPhase = 0;
           let laserShotsLeft = 0;
           let laserShotCooldown = 0;
@@ -4030,41 +4049,41 @@
 
           function chooseNextAIState() {
             if (isPinned) {
-              // When user manually pinned him, stay still mostly & occasionally fire lasers in place
-              if (Math.random() < 0.12) {
+              // When user manually pinned him, stay in place & occasionally fire lasers
+              if (Math.random() < 0.25) {
                 aiState = 'laser';
                 laserShotsLeft = 2 + Math.floor(Math.random() * 2);
                 laserShotCooldown = 0.05;
-                aiTimer = 1.6;
+                aiTimer = 1.5;
               } else {
                 aiState = 'idle';
-                aiTimer = 5.0 + Math.random() * 4.0;
+                aiTimer = 2.5 + Math.random() * 2.0;
               }
               return;
             }
 
             const r = Math.random();
-            if (r < 0.70) {
-              // 70% staying still
+            if (r < 0.30) {
+              // 30% brief idle pause
               aiState = 'idle';
-              aiTimer = 4.2 + Math.random() * 4.2;
-            } else if (r < 0.90) {
-              // 20% movement: split between walking & jet flying!
+              aiTimer = 1.4 + Math.random() * 1.4;
+            } else if (r < 0.80) {
+              // 50% active movement: split between brisk walking & fast jet flying!
               pickNextWaypoint();
               if (Math.random() < 0.5) {
                 aiState = 'walk';
-                aiTimer = 2.8 + Math.random() * 1.8;
+                aiTimer = 2.6 + Math.random() * 1.6;
               } else {
                 aiState = 'jet';
-                aiTimer = 1.8 + Math.random() * 1.1;
+                aiTimer = 1.6 + Math.random() * 1.0;
               }
             } else {
-              // 10% shooting lasers in random directions!
+              // 20% shooting lasers in random directions!
               aiState = 'laser';
               laserShotsLeft = 2 + Math.floor(Math.random() * 2);
-              laserShotCooldown = 0.08;
-              aiTimer = 1.6;
-              sayLine(laserQuips[Math.floor(Math.random() * laserQuips.length)], 1600);
+              laserShotCooldown = 0.06;
+              aiTimer = 1.4;
+              sayLine(laserQuips[Math.floor(Math.random() * laserQuips.length)], 1500);
             }
           }
 
@@ -4117,9 +4136,9 @@
                 const dist = Math.hypot(dx, dy);
                 if (dist < 14) {
                   aiState = 'idle';
-                  aiTimer = 4.0 + Math.random() * 3.0;
+                  aiTimer = 1.2 + Math.random() * 1.4;
                 } else {
-                  const walkSpeed = 72; // px/sec steady march
+                  const walkSpeed = 135; // px/sec brisk march
                   applyWidgetPos(posX + (dx / dist) * walkSpeed * dt, posY + (dy / dist) * walkSpeed * dt);
                   facingYaw = dx >= 0 ? 0.55 : -0.55;
                 }
@@ -4130,12 +4149,12 @@
                 const dist = Math.hypot(dx, dy);
                 if (dist < 18) {
                   aiState = 'idle';
-                  aiTimer = 4.0 + Math.random() * 3.0;
+                  aiTimer = 1.2 + Math.random() * 1.4;
                 } else {
-                  const jetSpeed = 240; // fast rocket flight!
+                  const jetSpeed = 360; // blazing rocket flight!
                   applyWidgetPos(posX + (dx / dist) * jetSpeed * dt, posY + (dy / dist) * jetSpeed * dt);
                   facingYaw = dx >= 0 ? 0.65 : -0.65;
-                  travelBank += (Math.max(-0.34, Math.min(0.34, -dx * 0.003)) - travelBank) * 0.14;
+                  travelBank += (Math.max(-0.38, Math.min(0.38, -dx * 0.004)) - travelBank) * 0.16;
                 }
               } else if (aiState === 'laser') {
                 isLasering = true;
@@ -4174,7 +4193,7 @@
             setJetFlames(isJetting, t, dark);
 
             if (isWalking) {
-              walkPhase += dt * 9.5;
+              walkPhase += dt * 13.5;
               const swing = Math.sin(walkPhase) * 0.48;
               leftLegPivot.rotation.x = swing;
               rightLegPivot.rotation.x = -swing;
